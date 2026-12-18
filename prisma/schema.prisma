@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PATIENT
+  DOCTOR
+  CLINIC
+  ADMIN
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  fullName     String
+  email        String        @unique
+  passwordHash String
+  phone        String?
+  role         UserRole      @default(PATIENT)
+  createdAt    DateTime      @default(now())
+  appointments Appointment[]
+}
+
+model Clinic {
+  id          String           @id @default(cuid())
+  name        String
+  description String?
+  address     String
+  phone       String?
+  website     String?
+  verified    Boolean          @default(false)
+  doctors     Doctor[]
+  services    MedicalService[]
+  createdAt   DateTime         @default(now())
+}
+
+model Doctor {
+  id                 String        @id @default(cuid())
+  fullName           String
+  specialty          String
+  experienceYears    Int           @default(0)
+  bio                String?
+  languages          String[]
+  consultationPrice  Int?
+  clinicId           String?
+  clinic             Clinic?       @relation(fields: [clinicId], references: [id])
+  appointments       Appointment[]
+  createdAt          DateTime      @default(now())
+}
+
+model MedicalService {
+  id              String  @id @default(cuid())
+  name            String
+  category        String
+  description     String?
+  price           Int?
+  durationMinutes Int?
+  clinicId        String?
+  clinic          Clinic? @relation(fields: [clinicId], references: [id])
+}
+
+model Appointment {
+  id           String            @id @default(cuid())
+  patientId    String
+  doctorId     String
+  patient      User              @relation(fields: [patientId], references: [id])
+  doctor       Doctor             @relation(fields: [doctorId], references: [id])
+  scheduledAt  DateTime
+  patientNote  String?
+  status       AppointmentStatus @default(PENDING)
+  createdAt    DateTime          @default(now())
+
+  @@index([doctorId, scheduledAt])
+  @@index([patientId, createdAt])
+}
