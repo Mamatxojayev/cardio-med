@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export function Header(){return <header className="header"><div className="container nav"><Link href="/" className="brand"><span className="brand-mark">✚</span> CARDIO <b>MED</b></Link><nav><Link href="/doctors">Shifokorlar</Link><Link href="/clinics">Klinikalar</Link><Link href="/services">Xizmatlar</Link></nav><div className="nav-actions"><Link className="login" href="/dashboard">Kirish</Link><Link className="button button-small" href="/doctors">Qabulga yozilish <span>↗</span></Link></div></div></header>}
